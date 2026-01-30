@@ -1,0 +1,11 @@
+
+> cost-mgmt-frontend@0.1.0 dev
+> vite --host 0.0.0.0 --port 5173
+
+
+  VITE v4.5.14  ready in 186 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://10.100.0.54:5173/
+2:58:56 PM [vite] page reload src/router/index.ts
+2:59:03 PM [vite] hmr update /src/components/AppTopbar.vue

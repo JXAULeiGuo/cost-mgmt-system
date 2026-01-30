@@ -1,0 +1,61 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::                (v3.2.2)
+
+2026-01-30T15:14:56.321+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] c.example.costmgmt.CostMgmtApplication   : Starting CostMgmtApplication using Java 21.0.9 with PID 12723 (/Users/zhongshan/cost-mgmt-system/backend/target/classes started by zhongshan in /Users/zhongshan/cost-mgmt-system/backend)
+2026-01-30T15:14:56.322+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] c.example.costmgmt.CostMgmtApplication   : No active profile set, falling back to 1 default profile: "default"
+2026-01-30T15:14:56.643+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-01-30T15:14:56.673+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 27 ms. Found 24 JPA repository interfaces.
+2026-01-30T15:14:56.927+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8081 (http)
+2026-01-30T15:14:56.932+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-01-30T15:14:56.932+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.18]
+2026-01-30T15:14:56.949+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-01-30T15:14:56.950+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 615 ms
+2026-01-30T15:14:57.043+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-01-30T15:14:57.089+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@ba4f370
+2026-01-30T15:14:57.090+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-01-30T15:14:57.114+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.f.c.internal.license.VersionPrinter    : Flyway Community Edition 9.22.3 by Redgate
+2026-01-30T15:14:57.114+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.f.c.internal.license.VersionPrinter    : See release notes here: https://rd.gt/416ObMi
+2026-01-30T15:14:57.114+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.f.c.internal.license.VersionPrinter    : 
+2026-01-30T15:14:57.118+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:5432/cost_mgmt (PostgreSQL 14.20)
+2026-01-30T15:14:57.135+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.010s)
+2026-01-30T15:14:57.147+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 1
+2026-01-30T15:14:57.148+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-01-30T15:14:57.185+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-01-30T15:14:57.203+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.4.1.Final
+2026-01-30T15:14:57.213+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-01-30T15:14:57.277+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-01-30T15:14:57.761+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-01-30T15:14:57.802+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-01-30T15:14:57.961+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.s.d.j.r.query.QueryEnhancerFactory     : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-01-30T15:14:58.453+08:00  WARN 12723 --- [cost-mgmt-backend] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: f1e2caee-dc17-40e9-b653-80e90cfe6c71
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-01-30T15:14:58.607+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoint(s) beneath base path '/actuator'
+2026-01-30T15:14:58.649+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.s.s.web.DefaultSecurityFilterChain     : Will secure any request with [org.springframework.security.web.session.DisableEncodeUrlFilter@7e798721, org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter@4b8f60fe, org.springframework.security.web.context.SecurityContextHolderFilter@3447c3ed, org.springframework.security.web.header.HeaderWriterFilter@235b8132, org.springframework.web.filter.CorsFilter@7a615950, org.springframework.security.web.authentication.logout.LogoutFilter@6de6baf6, com.example.costmgmt.security.JwtAuthFilter@9b3be1c, org.springframework.security.web.authentication.www.BasicAuthenticationFilter@4973aba1, org.springframework.security.web.savedrequest.RequestCacheAwareFilter@515f104c, org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter@7330574d, org.springframework.security.web.authentication.AnonymousAuthenticationFilter@48ab29f8, org.springframework.security.web.session.SessionManagementFilter@169ddbb6, org.springframework.security.web.access.ExceptionTranslationFilter@3a103112, org.springframework.security.web.access.intercept.AuthorizationFilter@7a3a8ee0]
+2026-01-30T15:14:58.799+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8081 (http) with context path ''
+2026-01-30T15:14:58.805+08:00  INFO 12723 --- [cost-mgmt-backend] [           main] c.example.costmgmt.CostMgmtApplication   : Started CostMgmtApplication in 2.6 seconds (process running for 2.711)
+2026-01-30T15:15:06.823+08:00  INFO 12723 --- [cost-mgmt-backend] [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-01-30T15:15:06.823+08:00  INFO 12723 --- [cost-mgmt-backend] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-01-30T15:15:06.824+08:00  INFO 12723 --- [cost-mgmt-backend] [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-01-30T15:18:49.675+08:00  WARN 12723 --- [cost-mgmt-backend] [nio-8081-exec-8] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 42P18
+2026-01-30T15:18:49.676+08:00 ERROR 12723 --- [cost-mgmt-backend] [nio-8081-exec-8] o.h.engine.jdbc.spi.SqlExceptionHelper   : ERROR: could not determine data type of parameter $1
+2026-01-30T15:18:50.980+08:00  WARN 12723 --- [cost-mgmt-backend] [nio-8081-exec-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 42P18
+2026-01-30T15:18:50.980+08:00 ERROR 12723 --- [cost-mgmt-backend] [nio-8081-exec-1] o.h.engine.jdbc.spi.SqlExceptionHelper   : ERROR: could not determine data type of parameter $1
+2026-01-30T15:20:09.806+08:00  WARN 12723 --- [cost-mgmt-backend] [nio-8081-exec-8] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 42P18
+2026-01-30T15:20:09.808+08:00 ERROR 12723 --- [cost-mgmt-backend] [nio-8081-exec-8] o.h.engine.jdbc.spi.SqlExceptionHelper   : ERROR: could not determine data type of parameter $1
+2026-01-30T15:20:10.945+08:00  WARN 12723 --- [cost-mgmt-backend] [nio-8081-exec-2] o.h.engine.jdbc.spi.SqlExceptionHelper   : SQL Error: 0, SQLState: 42P18
+2026-01-30T15:20:10.945+08:00 ERROR 12723 --- [cost-mgmt-backend] [nio-8081-exec-2] o.h.engine.jdbc.spi.SqlExceptionHelper   : ERROR: could not determine data type of parameter $1
+2026-01-30T15:38:59.433+08:00  WARN 12723 --- [cost-mgmt-backend] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=18m32s153ms).
+2026-01-30T16:31:18.708+08:00  WARN 12723 --- [cost-mgmt-backend] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=52m19s288ms).
+2026-01-30T16:49:52.277+08:00  WARN 12723 --- [cost-mgmt-backend] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=16m16s309ms).
+2026-01-30T17:02:38.849+08:00  WARN 12723 --- [cost-mgmt-backend] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=12m46s576ms).
+2026-01-30T17:18:37.272+08:00  WARN 12723 --- [cost-mgmt-backend] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=15m28s414ms).

@@ -1,0 +1,1459 @@
+openapi: 3.0.3
+info:
+  title: Cost Management System API (MVP)
+  version: 1.0.0
+  description: |
+    Engineering Cost Management System API.
+    Covers master data, BOQ pricing, contracts, variations, measurements, finance, attachments, workflow, audit.
+servers:
+  - url: /api
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Auth
+  - name: Project
+  - name: MasterData
+  - name: BOQ
+  - name: Contract
+  - name: Variation
+  - name: Measurement
+  - name: Finance
+  - name: File
+  - name: Workflow
+  - name: Audit
+  - name: Import
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseLogin' }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Current user
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseUser' }
+
+  /projects:
+    get:
+      tags: [Project]
+      summary: List projects
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - in: query
+          name: keyword
+          schema: { type: string }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseProjectPage' }
+    post:
+      tags: [Project]
+      summary: Create project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseProject' }
+
+  /projects/{projectId}:
+    get:
+      tags: [Project]
+      summary: Get project detail
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseProject' }
+
+  /projects/{projectId}/sections:
+    get:
+      tags: [Project]
+      summary: List sections
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseSectionList' }
+    post:
+      tags: [Project]
+      summary: Create section
+      parameters:
+        - $ref: '#/components/parameters/projectId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SectionCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseSection' }
+
+  /master/cost-codes:
+    get:
+      tags: [MasterData]
+      summary: List cost codes
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseCostCodeList' }
+    post:
+      tags: [MasterData]
+      summary: Create cost code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CostCodeCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseCostCode' }
+
+  /master/resources:
+    get:
+      tags: [MasterData]
+      summary: List resources
+      parameters:
+        - in: query
+          name: type
+          schema: { $ref: '#/components/schemas/ResourceType' }
+        - in: query
+          name: keyword
+          schema: { type: string }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseResourcePage' }
+    post:
+      tags: [MasterData]
+      summary: Create resource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResourceCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseResource' }
+
+  /master/price-books:
+    post:
+      tags: [MasterData]
+      summary: Create price book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PriceBookCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponsePriceBook' }
+
+  /master/price-books/{priceBookId}/items/batch:
+    post:
+      tags: [MasterData]
+      summary: Batch upsert price items
+      parameters:
+        - $ref: '#/components/parameters/priceBookId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items: { $ref: '#/components/schemas/PriceItemUpsertRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseVoid' }
+
+  /boq/versions:
+    get:
+      tags: [BOQ]
+      summary: List BOQ versions
+      parameters:
+        - in: query
+          name: projectId
+          schema: { $ref: '#/components/schemas/UUID' }
+        - in: query
+          name: sectionId
+          schema: { $ref: '#/components/schemas/UUID' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseBoqVersionList' }
+    post:
+      tags: [BOQ]
+      summary: Create BOQ version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BoqVersionCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseBoqVersion' }
+
+  /boq/versions/{versionId}/items:
+    get:
+      tags: [BOQ]
+      summary: List BOQ items (paged)
+      parameters:
+        - $ref: '#/components/parameters/versionId'
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+        - in: query
+          name: keyword
+          schema: { type: string }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseBoqItemPage' }
+    post:
+      tags: [BOQ]
+      summary: Create BOQ item (DRAFT only)
+      parameters:
+        - $ref: '#/components/parameters/versionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BoqItemCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseBoqItem' }
+
+  /boq/items/{itemId}:
+    put:
+      tags: [BOQ]
+      summary: Update BOQ item (DRAFT only)
+      parameters:
+        - $ref: '#/components/parameters/itemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BoqItemUpdateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseBoqItem' }
+
+  /boq/items/{itemId}/resource-lines:
+    post:
+      tags: [BOQ]
+      summary: Add resource line to item (DRAFT only)
+      parameters:
+        - $ref: '#/components/parameters/itemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BoqResourceLineCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseBoqResourceLine' }
+
+  /boq/versions/{versionId}/recalc:
+    post:
+      tags: [BOQ]
+      summary: Recalculate BOQ totals (DRAFT only)
+      parameters:
+        - $ref: '#/components/parameters/versionId'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseBoqVersion' }
+
+  /boq/versions/compare:
+    get:
+      tags: [BOQ]
+      summary: Compare two BOQ versions
+      parameters:
+        - in: query
+          name: baseId
+          required: true
+          schema: { $ref: '#/components/schemas/UUID' }
+        - in: query
+          name: targetId
+          required: true
+          schema: { $ref: '#/components/schemas/UUID' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseBoqCompare' }
+
+  /contracts:
+    post:
+      tags: [Contract]
+      summary: Create contract
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ContractCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseContract' }
+
+  /contracts/{contractId}/items/batch:
+    post:
+      tags: [Contract]
+      summary: Batch upsert contract items
+      parameters:
+        - $ref: '#/components/parameters/contractId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items: { $ref: '#/components/schemas/ContractItemUpsertRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseVoid' }
+
+  /variations:
+    post:
+      tags: [Variation]
+      summary: Create variation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VariationCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseVariation' }
+
+  /variations/{variationId}/items:
+    post:
+      tags: [Variation]
+      summary: Add variation item
+      parameters:
+        - $ref: '#/components/parameters/variationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VariationItemCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseVariationItem' }
+
+  /variations/{variationId}/recalc:
+    post:
+      tags: [Variation]
+      summary: Recalculate variation totals
+      parameters:
+        - $ref: '#/components/parameters/variationId'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseVariation' }
+
+  /measurements:
+    post:
+      tags: [Measurement]
+      summary: Create measurement period
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MeasurementCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseMeasurement' }
+
+  /measurements/{measurementId}/lines:
+    post:
+      tags: [Measurement]
+      summary: Add measurement line
+      parameters:
+        - $ref: '#/components/parameters/measurementId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MeasurementLineCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseMeasurementLine' }
+
+  /measurements/{measurementId}/recalc:
+    post:
+      tags: [Measurement]
+      summary: Recalculate measurement totals
+      parameters:
+        - $ref: '#/components/parameters/measurementId'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseMeasurement' }
+
+  /payments/applications:
+    post:
+      tags: [Finance]
+      summary: Create payment application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentApplicationCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponsePaymentApplication' }
+
+  /payments:
+    post:
+      tags: [Finance]
+      summary: Create payment record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponsePayment' }
+
+  /invoices:
+    post:
+      tags: [Finance]
+      summary: Create invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InvoiceCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseInvoice' }
+
+  /files/presign:
+    post:
+      tags: [File]
+      summary: Create a presigned upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PresignRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponsePresign' }
+
+  /attachments:
+    post:
+      tags: [File]
+      summary: Attach file to business entity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AttachmentCreateRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseVoid' }
+
+  /workflow/submit:
+    post:
+      tags: [Workflow]
+      summary: Submit a business entity for approval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkflowSubmitRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseTaskList' }
+
+  /workflow/approve:
+    post:
+      tags: [Workflow]
+      summary: Approve a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkflowActRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseVoid' }
+
+  /workflow/reject:
+    post:
+      tags: [Workflow]
+      summary: Reject a task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WorkflowActRequest' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseVoid' }
+
+  /audit/logs:
+    get:
+      tags: [Audit]
+      summary: Query audit logs by biz
+      parameters:
+        - in: query
+          name: bizType
+          required: true
+          schema: { type: string }
+        - in: query
+          name: bizId
+          required: true
+          schema: { $ref: '#/components/schemas/UUID' }
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/pageSize'
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ApiResponseAuditPage' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    page:
+      in: query
+      name: page
+      schema: { type: integer, minimum: 1, default: 1 }
+    pageSize:
+      in: query
+      name: pageSize
+      schema: { type: integer, minimum: 1, maximum: 200, default: 20 }
+
+    projectId:
+      in: path
+      name: projectId
+      required: true
+      schema: { $ref: '#/components/schemas/UUID' }
+    sectionId:
+      in: path
+      name: sectionId
+      required: true
+      schema: { $ref: '#/components/schemas/UUID' }
+    versionId:
+      in: path
+      name: versionId
+      required: true
+      schema: { $ref: '#/components/schemas/UUID' }
+    itemId:
+      in: path
+      name: itemId
+      required: true
+      schema: { $ref: '#/components/schemas/UUID' }
+    contractId:
+      in: path
+      name: contractId
+      required: true
+      schema: { $ref: '#/components/schemas/UUID' }
+    variationId:
+      in: path
+      name: variationId
+      required: true
+      schema: { $ref: '#/components/schemas/UUID' }
+    measurementId:
+      in: path
+      name: measurementId
+      required: true
+      schema: { $ref: '#/components/schemas/UUID' }
+    priceBookId:
+      in: path
+      name: priceBookId
+      required: true
+      schema: { $ref: '#/components/schemas/UUID' }
+
+  schemas:
+    UUID:
+      type: string
+      format: uuid
+
+    ApiResponseVoid:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        message: { type: string, example: ok }
+        data: { nullable: true }
+        traceId: { type: string, nullable: true }
+
+    # ------------------- Auth -------------------
+    LoginRequest:
+      type: object
+      required: [username, password, orgId]
+      properties:
+        username: { type: string }
+        password: { type: string }
+        orgId: { $ref: '#/components/schemas/UUID' }
+
+    UserDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        displayName: { type: string }
+        username: { type: string }
+
+    ApiResponseLogin:
+      type: object
+      properties:
+        code: { type: integer, example: 0 }
+        message: { type: string, example: ok }
+        data:
+          type: object
+          properties:
+            token: { type: string }
+            expiresIn: { type: integer, example: 3600 }
+            user: { $ref: '#/components/schemas/UserDTO' }
+        traceId: { type: string, nullable: true }
+
+    ApiResponseUser:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/UserDTO' }
+        traceId: { type: string, nullable: true }
+
+    # ------------------- Project -------------------
+    ProjectCreateRequest:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        location: { type: string, nullable: true }
+        ownerUnit: { type: string, nullable: true }
+        contractorUnit: { type: string, nullable: true }
+        startDate: { type: string, format: date, nullable: true }
+        endDate: { type: string, format: date, nullable: true }
+
+    ProjectDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        code: { type: string }
+        name: { type: string }
+        location: { type: string, nullable: true }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    PageProjectDTO:
+      type: object
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ProjectDTO' }
+
+    ApiResponseProject:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/ProjectDTO' }
+        traceId: { type: string, nullable: true }
+
+    ApiResponseProjectPage:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/PageProjectDTO' }
+        traceId: { type: string, nullable: true }
+
+    SectionCreateRequest:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string }
+        name: { type: string }
+
+    SectionDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        projectId: { $ref: '#/components/schemas/UUID' }
+        code: { type: string }
+        name: { type: string }
+        status: { type: string }
+
+    ApiResponseSection:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/SectionDTO' }
+        traceId: { type: string, nullable: true }
+
+    ApiResponseSectionList:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/SectionDTO' }
+        traceId: { type: string, nullable: true }
+
+    # ------------------- MasterData -------------------
+    CostCodeCreateRequest:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        parentCode: { type: string, nullable: true }
+        level: { type: integer, default: 1 }
+        isEnabled: { type: boolean, default: true }
+
+    CostCodeDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        code: { type: string }
+        name: { type: string }
+        parentCode: { type: string, nullable: true }
+        level: { type: integer }
+        isEnabled: { type: boolean }
+
+    ApiResponseCostCode:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/CostCodeDTO' }
+        traceId: { type: string, nullable: true }
+
+    ApiResponseCostCodeList:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/CostCodeDTO' }
+        traceId: { type: string, nullable: true }
+
+    ResourceType:
+      type: string
+      enum: [LABOR, MATERIAL, MACHINE]
+
+    ResourceCreateRequest:
+      type: object
+      required: [type, code, name, unit]
+      properties:
+        type: { $ref: '#/components/schemas/ResourceType' }
+        code: { type: string }
+        name: { type: string }
+        spec: { type: string, nullable: true }
+        unit: { type: string }
+
+    ResourceDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        type: { $ref: '#/components/schemas/ResourceType' }
+        code: { type: string }
+        name: { type: string }
+        unit: { type: string }
+
+    PageResourceDTO:
+      type: object
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/ResourceDTO' }
+
+    ApiResponseResource:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/ResourceDTO' }
+        traceId: { type: string, nullable: true }
+
+    ApiResponseResourcePage:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/PageResourceDTO' }
+        traceId: { type: string, nullable: true }
+
+    PriceBookCreateRequest:
+      type: object
+      required: [region, priceMonth, source]
+      properties:
+        region: { type: string }
+        priceMonth: { type: string, example: "2026-01" }
+        source: { type: string, enum: [INFO, CONTRACT, INQUIRY, MANUAL] }
+        currency: { type: string, default: CNY }
+
+    PriceBookDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        region: { type: string }
+        priceMonth: { type: string }
+        source: { type: string }
+        currency: { type: string }
+
+    ApiResponsePriceBook:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/PriceBookDTO' }
+        traceId: { type: string, nullable: true }
+
+    PriceItemUpsertRequest:
+      type: object
+      required: [resourceId, unitPriceExclTax, taxRate]
+      properties:
+        resourceId: { $ref: '#/components/schemas/UUID' }
+        unitPriceExclTax: { type: number, format: double }
+        taxRate: { type: number, format: double }
+
+    # ------------------- BOQ -------------------
+    BoqVersionCreateRequest:
+      type: object
+      required: [projectId, sectionId, versionNo, name]
+      properties:
+        projectId: { $ref: '#/components/schemas/UUID' }
+        sectionId: { $ref: '#/components/schemas/UUID' }
+        versionNo: { type: string, example: V1 }
+        name: { type: string }
+        feeRuleId: { $ref: '#/components/schemas/UUID' }
+        taxRuleId: { $ref: '#/components/schemas/UUID' }
+
+    BoqVersionDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        projectId: { $ref: '#/components/schemas/UUID' }
+        sectionId: { $ref: '#/components/schemas/UUID' }
+        versionNo: { type: string }
+        name: { type: string }
+        status: { type: string, enum: [DRAFT, IN_REVIEW, APPROVED, LOCKED] }
+        totalExclTax: { type: number, format: double }
+        taxAmount: { type: number, format: double }
+        totalInclTax: { type: number, format: double }
+
+    ApiResponseBoqVersion:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/BoqVersionDTO' }
+        traceId: { type: string, nullable: true }
+
+    ApiResponseBoqVersionList:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/BoqVersionDTO' }
+        traceId: { type: string, nullable: true }
+
+    BoqItemCreateRequest:
+      type: object
+      required: [itemCode, itemName, unit, quantity]
+      properties:
+        parentId: { $ref: '#/components/schemas/UUID', nullable: true }
+        itemCode: { type: string }
+        itemName: { type: string }
+        unit: { type: string }
+        quantity: { type: number, format: double }
+        costCode: { type: string, nullable: true }
+        taxRate: { type: number, format: double, nullable: true }
+        remark: { type: string, nullable: true }
+
+    BoqItemUpdateRequest:
+      allOf:
+        - $ref: '#/components/schemas/BoqItemCreateRequest'
+
+    BoqItemDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        boqVersionId: { $ref: '#/components/schemas/UUID' }
+        itemCode: { type: string }
+        itemName: { type: string }
+        unit: { type: string }
+        quantity: { type: number, format: double }
+        amountInclTax: { type: number, format: double }
+        costCode: { type: string, nullable: true }
+
+    PageBoqItemDTO:
+      type: object
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/BoqItemDTO' }
+
+    ApiResponseBoqItem:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/BoqItemDTO' }
+        traceId: { type: string, nullable: true }
+
+    ApiResponseBoqItemPage:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/PageBoqItemDTO' }
+        traceId: { type: string, nullable: true }
+
+    BoqResourceLineCreateRequest:
+      type: object
+      required: [resourceId, consumeQty, priceSource]
+      properties:
+        resourceId: { $ref: '#/components/schemas/UUID' }
+        consumeQty: { type: number, format: double }
+        priceSource: { type: string, enum: [PRICE_BOOK, MANUAL] }
+        priceRefId: { $ref: '#/components/schemas/UUID', nullable: true }
+        unitPriceExclTax: { type: number, format: double, nullable: true }
+        remark: { type: string, nullable: true }
+
+    BoqResourceLineDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        boqItemId: { $ref: '#/components/schemas/UUID' }
+        resourceId: { $ref: '#/components/schemas/UUID' }
+        consumeQty: { type: number, format: double }
+        amountExclTax: { type: number, format: double }
+
+    ApiResponseBoqResourceLine:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/BoqResourceLineDTO' }
+        traceId: { type: string, nullable: true }
+
+    BoqCompareDTO:
+      type: object
+      properties:
+        summary:
+          type: object
+          properties:
+            deltaExclTax: { type: number, format: double }
+            deltaInclTax: { type: number, format: double }
+        changedItems:
+          type: array
+          items:
+            type: object
+            properties:
+              itemCode: { type: string }
+              field: { type: string }
+              base: { nullable: true }
+              target: { nullable: true }
+              deltaAmountInclTax: { type: number, format: double }
+
+    ApiResponseBoqCompare:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/BoqCompareDTO' }
+        traceId: { type: string, nullable: true }
+
+    # ------------------- Contract -------------------
+    ContractCreateRequest:
+      type: object
+      required: [projectId, sectionId, contractNo, name]
+      properties:
+        projectId: { $ref: '#/components/schemas/UUID' }
+        sectionId: { $ref: '#/components/schemas/UUID' }
+        contractNo: { type: string }
+        name: { type: string }
+        partyA: { type: string, nullable: true }
+        partyB: { type: string, nullable: true }
+        pricingMode: { type: string, enum: [LUMP_SUM, UNIT_PRICE], default: UNIT_PRICE }
+        taxIncluded: { type: boolean, default: true }
+        taxRate: { type: number, format: double, default: 0 }
+        signDate: { type: string, format: date, nullable: true }
+
+    ContractDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        contractNo: { type: string }
+        name: { type: string }
+        status: { type: string, enum: [DRAFT, IN_REVIEW, APPROVED, ARCHIVED] }
+        amountInclTax: { type: number, format: double }
+
+    ApiResponseContract:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/ContractDTO' }
+        traceId: { type: string, nullable: true }
+
+    ContractItemUpsertRequest:
+      type: object
+      required: [itemCode, itemName, unit, quantity, unitPriceExclTax, taxRate]
+      properties:
+        refBoqItemId: { $ref: '#/components/schemas/UUID', nullable: true }
+        itemCode: { type: string }
+        itemName: { type: string }
+        unit: { type: string }
+        quantity: { type: number, format: double }
+        unitPriceExclTax: { type: number, format: double }
+        taxRate: { type: number, format: double }
+        costCode: { type: string, nullable: true }
+        remark: { type: string, nullable: true }
+
+    # ------------------- Variation -------------------
+    VariationCreateRequest:
+      type: object
+      required: [projectId, sectionId, variationNo, title, type]
+      properties:
+        projectId: { $ref: '#/components/schemas/UUID' }
+        sectionId: { $ref: '#/components/schemas/UUID' }
+        contractId: { $ref: '#/components/schemas/UUID', nullable: true }
+        variationNo: { type: string }
+        title: { type: string }
+        reason: { type: string, nullable: true }
+        type: { type: string, enum: [DESIGN, SITE, CLAIM, OTHERS], default: OTHERS }
+
+    VariationDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        variationNo: { type: string }
+        title: { type: string }
+        status: { type: string, enum: [DRAFT, IN_REVIEW, APPROVED, REJECTED, VOID] }
+        amountDeltaInclTax: { type: number, format: double }
+
+    ApiResponseVariation:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/VariationDTO' }
+        traceId: { type: string, nullable: true }
+
+    VariationItemCreateRequest:
+      type: object
+      required: [itemCode, itemName, unit, quantityDelta, unitPriceExclTax, taxRate]
+      properties:
+        refBoqItemId: { $ref: '#/components/schemas/UUID', nullable: true }
+        refContractItemId: { $ref: '#/components/schemas/UUID', nullable: true }
+        itemCode: { type: string }
+        itemName: { type: string }
+        unit: { type: string }
+        quantityDelta: { type: number, format: double }
+        unitPriceExclTax: { type: number, format: double }
+        taxRate: { type: number, format: double }
+        costCode: { type: string, nullable: true }
+
+    VariationItemDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        variationId: { $ref: '#/components/schemas/UUID' }
+        itemCode: { type: string }
+        quantityDelta: { type: number, format: double }
+        amountDeltaInclTax: { type: number, format: double }
+
+    ApiResponseVariationItem:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/VariationItemDTO' }
+        traceId: { type: string, nullable: true }
+
+    # ------------------- Measurement -------------------
+    MeasurementCreateRequest:
+      type: object
+      required: [projectId, sectionId, contractId, periodNo, startDate, endDate]
+      properties:
+        projectId: { $ref: '#/components/schemas/UUID' }
+        sectionId: { $ref: '#/components/schemas/UUID' }
+        contractId: { $ref: '#/components/schemas/UUID' }
+        periodNo: { type: string, example: "2026-01" }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+
+    MeasurementDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        periodNo: { type: string }
+        status: { type: string, enum: [DRAFT, IN_REVIEW, APPROVED, REJECTED] }
+        amountPeriodInclTax: { type: number, format: double }
+        payableInclTax: { type: number, format: double }
+
+    ApiResponseMeasurement:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/MeasurementDTO' }
+        traceId: { type: string, nullable: true }
+
+    MeasurementLineCreateRequest:
+      type: object
+      required: [itemCode, itemName, unit, qtyPeriod, unitPriceExclTax, taxRate]
+      properties:
+        refContractItemId: { $ref: '#/components/schemas/UUID', nullable: true }
+        refBoqItemId: { $ref: '#/components/schemas/UUID', nullable: true }
+        itemCode: { type: string }
+        itemName: { type: string }
+        unit: { type: string }
+        qtyPeriod: { type: number, format: double }
+        unitPriceExclTax: { type: number, format: double }
+        taxRate: { type: number, format: double }
+
+    MeasurementLineDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        measurementId: { $ref: '#/components/schemas/UUID' }
+        itemCode: { type: string }
+        qtyPeriod: { type: number, format: double }
+        amountPeriodInclTax: { type: number, format: double }
+
+    ApiResponseMeasurementLine:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/MeasurementLineDTO' }
+        traceId: { type: string, nullable: true }
+
+    # ------------------- Finance -------------------
+    PaymentApplicationCreateRequest:
+      type: object
+      required: [projectId, sectionId, contractId, applyNo, amountApplyInclTax]
+      properties:
+        projectId: { $ref: '#/components/schemas/UUID' }
+        sectionId: { $ref: '#/components/schemas/UUID' }
+        contractId: { $ref: '#/components/schemas/UUID' }
+        measurementId: { $ref: '#/components/schemas/UUID', nullable: true }
+        applyNo: { type: string }
+        amountApplyInclTax: { type: number, format: double }
+        remark: { type: string, nullable: true }
+
+    PaymentApplicationDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        applyNo: { type: string }
+        status: { type: string, enum: [DRAFT, IN_REVIEW, APPROVED, REJECTED] }
+        amountApplyInclTax: { type: number, format: double }
+
+    ApiResponsePaymentApplication:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/PaymentApplicationDTO' }
+        traceId: { type: string, nullable: true }
+
+    PaymentCreateRequest:
+      type: object
+      required: [projectId, contractId, payDate, payee, amountInclTax]
+      properties:
+        projectId: { $ref: '#/components/schemas/UUID' }
+        contractId: { $ref: '#/components/schemas/UUID' }
+        paymentApplicationId: { $ref: '#/components/schemas/UUID', nullable: true }
+        payDate: { type: string, format: date }
+        payee: { type: string }
+        bankAccountMasked: { type: string, nullable: true }
+        amountInclTax: { type: number, format: double }
+        voucherFileId: { $ref: '#/components/schemas/UUID', nullable: true }
+        remark: { type: string, nullable: true }
+
+    PaymentDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        payDate: { type: string, format: date }
+        payee: { type: string }
+        amountInclTax: { type: number, format: double }
+
+    ApiResponsePayment:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/PaymentDTO' }
+        traceId: { type: string, nullable: true }
+
+    InvoiceCreateRequest:
+      type: object
+      required: [projectId, contractId, invoiceNo, invoiceDate, amountExclTax, taxAmount, amountInclTax]
+      properties:
+        projectId: { $ref: '#/components/schemas/UUID' }
+        contractId: { $ref: '#/components/schemas/UUID' }
+        invoiceNo: { type: string }
+        invoiceDate: { type: string, format: date }
+        amountExclTax: { type: number, format: double }
+        taxAmount: { type: number, format: double }
+        amountInclTax: { type: number, format: double }
+        fileId: { $ref: '#/components/schemas/UUID', nullable: true }
+        remark: { type: string, nullable: true }
+
+    InvoiceDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        invoiceNo: { type: string }
+        invoiceDate: { type: string, format: date }
+        amountInclTax: { type: number, format: double }
+
+    ApiResponseInvoice:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/InvoiceDTO' }
+        traceId: { type: string, nullable: true }
+
+    # ------------------- File / Attachment -------------------
+    PresignRequest:
+      type: object
+      required: [filename, contentType, size]
+      properties:
+        filename: { type: string }
+        contentType: { type: string }
+        size: { type: integer, format: int64 }
+
+    PresignDTO:
+      type: object
+      properties:
+        fileId: { $ref: '#/components/schemas/UUID' }
+        uploadUrl: { type: string }
+        headers:
+          type: object
+          additionalProperties: { type: string }
+
+    ApiResponsePresign:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/PresignDTO' }
+        traceId: { type: string, nullable: true }
+
+    AttachmentCreateRequest:
+      type: object
+      required: [bizType, bizId, fileId]
+      properties:
+        bizType: { type: string }
+        bizId: { $ref: '#/components/schemas/UUID' }
+        fileId: { $ref: '#/components/schemas/UUID' }
+
+    # ------------------- Workflow -------------------
+    WorkflowSubmitRequest:
+      type: object
+      required: [bizType, bizId]
+      properties:
+        bizType: { type: string }
+        bizId: { $ref: '#/components/schemas/UUID' }
+        comment: { type: string, nullable: true }
+
+    WorkflowActRequest:
+      type: object
+      required: [taskId]
+      properties:
+        taskId: { $ref: '#/components/schemas/UUID' }
+        comment: { type: string, nullable: true }
+
+    ApprovalTaskDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        bizType: { type: string }
+        bizId: { $ref: '#/components/schemas/UUID' }
+        nodeKey: { type: string }
+        nodeName: { type: string }
+        status: { type: string, enum: [PENDING, APPROVED, REJECTED] }
+
+    ApiResponseTaskList:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/ApprovalTaskDTO' }
+        traceId: { type: string, nullable: true }
+
+    # ------------------- Audit -------------------
+    AuditLogDTO:
+      type: object
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        action: { type: string }
+        bizType: { type: string }
+        bizId: { $ref: '#/components/schemas/UUID' }
+        createdAt: { type: string, format: date-time }
+        summaryBefore: { type: object, nullable: true }
+        summaryAfter: { type: object, nullable: true }
+
+    PageAuditDTO:
+      type: object
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AuditLogDTO' }
+
+    ApiResponseAuditPage:
+      type: object
+      properties:
+        code: { type: integer }
+        message: { type: string }
+        data: { $ref: '#/components/schemas/PageAuditDTO' }
+        traceId: { type: string, nullable: true }
